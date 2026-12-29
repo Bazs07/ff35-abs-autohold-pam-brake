@@ -77,4 +77,13 @@ All firmware images, assembly caves, and checksums are 100% statically verified:
 
 See [BLUEPRINT.md](BLUEPRINT.md) for the complete memory map, MISR-32 formula, and register-level technical specification.
 
+---
+
+## 5. Kuga Mk2.5 (Automatic Transmission) — PAM `0x3AB` Auto-Brake Only (`kuga_mk25/`)
+
+A dedicated port for **Ford Kuga Mk2.5** (`GV61-14C036-FA` TI TMS570 ARM Thumb-2 BE ABS + `GV61-14C381-CE` SIGCFG + `F1ET-14C090-BH` PAM, **no Mercedes-HOLD**, preserving existing `gate04-acclow0-accssm` Stop&Go mods) is included in [`kuga_mk25/`](kuga_mk25/):
+- `kuga_mk25/GV61-14C381-CE_PAM3AB.vbf` — `MB[44]` (`@0x00011C98`): `0x683` → `0x3AB` (`0x0800BDC1..0x0800BDC8`), MISR-32 `@0x13FFC` + 2048/2048 TMS570 SECDED Flash ECC verified.
+- `kuga_mk25/GV61-14C036-FA-gate04-acclow0-accssm-PAM3AB.vbf` — Hook `@0x00159F24` → `0x000C50FA` (178 B ARM Thumb-2 BE cave inside 0-ref dead function `0x0C50FA..0x0C51EE`), calls native CMbB/ACS `0x1A` arbitration (`0x14B0A2` + `0x15B3F2`), hard `|speed| <= 10.0 km/h` cap (`0x08007642`), 3/3 TMS570 DATA_TRACE MCRC-64 + TMS570 ECC + Block 4 CRC-32 verified.
+- `kuga_mk25/F1ET-14C090-BH_KugaAT_PAM3AB_LOG.vbf` & `_LIVE.vbf` — Automatic transmission PRNDL (`0x0D0` `$32C0 >> 4`: `P/N` inhibited, `R` = rear sensors, `D/S/M` = front 4 real nibbles), 7/7 S12X binary emulation tests verified.
+
 > **Disclaimer:** Brake-system firmware modification is safety-critical. Provided for research and bench/closed-course validation only; always keep stock VBF backups ready for immediate recovery.
