@@ -1,0 +1,24 @@
+
+=== Consumer FUN_000f503c @ 0x000F503C ===
+
+void FUN_000f503c(undefined2 param_1,undefined8 param_2,undefined8 param_3,int param_4)
+
+{
+  byte in_cr0;
+  
+  do {
+  } while (!(bool)(in_cr0 >> 3 & 1));
+  *(undefined2 *)(param_4 + 0x2656) = param_1;
+  uRam40005f7e = param_1;
+  func_0x000f4fd4();
+  uRam40002658 = 200;
+  uRam4000265a = 0xff38;
+  uRam4000265c = 0x32;
+  uRam4000265e = 0xffce;
+  uRam40002660 = 200;
+  uRam40002662 = 0xffec;
+  return;
+}
+
+
+=== Callers of consumer ===

@@ -1,0 +1,216 @@
+=== HOOK SITE 0x000FA96C ===
+0x000FA96C: e_bl 0x00020938
+
+=== CAVE DISASSEMBLY (0x00020938) ===
+0x00020938: 18 21 06 C0    e_stwu r1,-0x40(r1)
+0x0002093C: 00 80          se_mflr r0
+0x0002093E: 54 01 00 44    e_stw r0,0x44(r1)
+0x00020942: 1A E1 09 0C    e_stmw r23,0xc(r1)
+0x00020946: 78 0D 92 33    e_bl 0x000f9b78
+0x0002094A: 73 E8 E0 00    e_lis r31,0x4000
+0x0002094E: 72 E8 E0 01    e_lis r23,0x4001
+0x00020952: 50 7F 1C 20    e_lwz r3,0x1c20(r31)
+0x00020956: 78 06 86 3F    e_bl 0x00088f94
+0x0002095A: 7C 78 07 34    extsh r24,r3
+0x0002095E: 33 D7 BF F4    e_lbz r30,-0x400c(r23)
+0x00020962: 33 B7 BF F5    e_lbz r29,-0x400b(r23)
+0x00020966: 5B 97 BF F6    e_lhz r28,-0x400a(r23)
+0x0002096A: 33 7F 27 96    e_lbz r27,0x2796(r31)
+0x0002096E: 73 40 00 00    e_li r26,0x0
+0x00020972: 30 7F 2A A5    e_lbz r3,0x2aa5(r31)
+0x00020976: 70 60 C8 40    e_and2i. r3,0x40
+0x0002097A: 7A 12 00 14    e_beq cr0,0x0002098e
+0x0002097E: 30 7F 2A A7    e_lbz r3,0x2aa7(r31)
+0x00020982: 70 60 C8 20    e_and2i. r3,0x20
+0x00020986: 7A 12 00 08    e_beq cr0,0x0002098e
+0x0002098A: 73 40 00 01    e_li r26,0x1
+0x0002098E: 70 1A 98 00    e_cmp16i. r26,0x0
+0x00020992: 7A 02 00 08    e_bne cr0,0x0002099a
+0x00020996: 73 A0 C8 FD    e_and2i. r29,0xfd
+0x0002099A: 73 20 00 01    e_li r25,0x1
+0x0002099E: 7F 63 DB 78    or r3,r27,r27
+0x000209A2: 70 60 C8 41    e_and2i. r3,0x41
+0x000209A6: 70 03 98 01    e_cmp16i. r3,0x1
+0x000209AA: 7A 02 00 48    e_bne cr0,0x000209f2
+0x000209AE: 30 7F 22 F6    e_lbz r3,0x22f6(r31)
+0x000209B2: 70 60 C8 40    e_and2i. r3,0x40
+0x000209B6: 7A 02 00 3C    e_bne cr0,0x000209f2
+0x000209BA: 30 7F 23 03    e_lbz r3,0x2303(r31)
+0x000209BE: 70 60 C8 08    e_and2i. r3,0x8
+0x000209C2: 7A 02 00 30    e_bne cr0,0x000209f2
+0x000209C6: 30 7F 19 DB    e_lbz r3,0x19db(r31)
+0x000209CA: 74 63 DF 7F    e_rlwinm r3,r3,0x1b,0x1d,0x1f
+0x000209CE: 70 03 98 01    e_cmp16i. r3,0x1
+0x000209D2: 7A 12 00 20    e_beq cr0,0x000209f2
+0x000209D6: 30 7F 60 14    e_lbz r3,0x6014(r31)
+0x000209DA: 70 60 C8 01    e_and2i. r3,0x1
+0x000209DE: 7A 12 00 10    e_beq cr0,0x000209ee
+0x000209E2: 30 7F 19 F0    e_lbz r3,0x19f0(r31)
+0x000209E6: 70 60 C8 20    e_and2i. r3,0x20
+0x000209EA: 7A 12 00 08    e_beq cr0,0x000209f2
+0x000209EE: 73 20 00 00    e_li r25,0x0
+0x000209F2: 70 1E 98 00    e_cmp16i. r30,0x0
+0x000209F6: 7A 02 00 40    e_bne cr0,0x00020a36
+0x000209FA: 70 19 98 00    e_cmp16i. r25,0x0
+0x000209FE: 7A 02 01 28    e_bne cr0,0x00020b26
+0x00020A02: 70 1A 98 01    e_cmp16i. r26,0x1
+0x00020A06: 7A 02 01 20    e_bne cr0,0x00020b26
+0x00020A0A: 7F A3 EB 78    or r3,r29,r29
+0x00020A0E: 70 60 C8 02    e_and2i. r3,0x2
+0x00020A12: 7A 02 01 14    e_bne cr0,0x00020b26
+0x00020A16: 38 7F 5F 54    e_lha r3,0x5f54(r31)
+0x00020A1A: 70 03 98 64    e_cmp16i. r3,0x64
+0x00020A1E: 7A 00 01 08    e_bge cr0,0x00020b26
+0x00020A22: 70 38 9B B8    e_cmp16i. r24,0xbb8
+0x00020A26: 7A 10 01 00    e_blt cr0,0x00020b26
+0x00020A2A: 73 C0 00 01    e_li r30,0x1
+0x00020A2E: 73 A0 00 00    e_li r29,0x0
+0x00020A32: 73 82 01 94    e_li r28,0x1194
+0x00020A36: 70 1A 98 00    e_cmp16i. r26,0x0
+0x00020A3A: 7A 02 00 08    e_bne cr0,0x00020a42
+0x00020A3E: 73 A0 C0 01    e_or2i r29,0x1
+0x00020A42: 70 19 98 00    e_cmp16i. r25,0x0
+0x00020A46: 7A 02 00 C8    e_bne cr0,0x00020b0e
+0x00020A4A: 70 1C 98 00    e_cmp16i. r28,0x0
+0x00020A4E: 7A 01 00 A4    e_ble cr0,0x00020af2
+0x00020A52: 1F 9C FF FF    e_add16i r28,r28,-0x1
+0x00020A56: 70 1C 98 00    e_cmp16i. r28,0x0
+0x00020A5A: 7A 12 00 98    e_beq cr0,0x00020af2
+0x00020A5E: 30 7F 28 9C    e_lbz r3,0x289c(r31)
+0x00020A62: 70 60 C8 40    e_and2i. r3,0x40
+0x00020A66: 7A 02 00 8C    e_bne cr0,0x00020af2
+0x00020A6A: 7F A3 EB 78    or r3,r29,r29
+0x00020A6E: 70 60 C8 01    e_and2i. r3,0x1
+0x00020A72: 7A 12 00 14    e_beq cr0,0x00020a86
+0x00020A76: 70 1A 98 01    e_cmp16i. r26,0x1
+0x00020A7A: 7A 02 00 0C    e_bne cr0,0x00020a86
+0x00020A7E: 70 38 9B B8    e_cmp16i. r24,0xbb8
+0x00020A82: 7A 00 00 68    e_bge cr0,0x00020aea
+0x00020A86: 30 7F 26 EB    e_lbz r3,0x26eb(r31)
+0x00020A8A: 70 03 98 02    e_cmp16i. r3,0x2
+0x00020A8E: 7A 12 00 30    e_beq cr0,0x00020abe
+0x00020A92: 50 9F 26 C0    e_lwz r4,0x26c0(r31)
+0x00020A96: 70 04 98 00    e_cmp16i. r4,0x0
+0x00020A9A: 7A 00 00 08    e_bge cr0,0x00020aa2
+0x00020A9E: 7C 84 00 D0    neg r4,r4
+0x00020AA2: 50 BF 26 C4    e_lwz r5,0x26c4(r31)
+0x00020AA6: 70 05 98 00    e_cmp16i. r5,0x0
+0x00020AAA: 7A 00 00 08    e_bge cr0,0x00020ab2
+0x00020AAE: 7C A5 00 D0    neg r5,r5
+0x00020AB2: 1C A5 02 58    e_add16i r5,r5,0x258
+0x00020AB6: 7C 04 28 00    cmpw r4,r5
+0x00020ABA: 7A 00 00 38    e_bge cr0,0x00020af2
+0x00020ABE: 70 60 00 7D    e_li r3,0x7d
+0x00020AC2: 5C 7F 27 98    e_sth r3,0x2798(r31)
+0x00020AC6: 70 60 01 F4    e_li r3,0x1f4
+0x00020ACA: 5C 7F 27 9C    e_sth r3,0x279c(r31)
+0x00020ACE: 70 60 03 E8    e_li r3,0x3e8
+0x00020AD2: 5C 7F 27 9E    e_sth r3,0x279e(r31)
+0x00020AD6: 5C 7F 60 16    e_sth r3,0x6016(r31)
+0x00020ADA: 73 60 C8 67    e_and2i. r27,0x67
+0x00020ADE: 73 60 C0 04    e_or2i r27,0x4
+0x00020AE2: 37 7F 27 96    e_stb r27,0x2796(r31)
+0x00020AE6: 78 00 00 40    e_b 0x00020b26
+0x00020AEA: 73 A0 00 02    e_li r29,0x2
+0x00020AEE: 78 00 00 08    e_b 0x00020af6
+0x00020AF2: 73 A0 00 00    e_li r29,0x0
+0x00020AF6: 73 C0 00 00    e_li r30,0x0
+0x00020AFA: 73 80 00 00    e_li r28,0x0
+0x00020AFE: 73 60 C8 FB    e_and2i. r27,0xfb
+0x00020B02: 73 60 C0 08    e_or2i r27,0x8
+0x00020B06: 37 7F 27 96    e_stb r27,0x2796(r31)
+0x00020B0A: 78 00 00 1C    e_b 0x00020b26
+0x00020B0E: 73 C0 00 00    e_li r30,0x0
+0x00020B12: 73 A0 00 00    e_li r29,0x0
+0x00020B16: 73 80 00 00    e_li r28,0x0
+0x00020B1A: 73 60 C8 FB    e_and2i. r27,0xfb
+0x00020B1E: 73 60 C0 10    e_or2i r27,0x10
+0x00020B22: 37 7F 27 96    e_stb r27,0x2796(r31)
+0x00020B26: 37 D7 BF F4    e_stb r30,-0x400c(r23)
+0x00020B2A: 37 B7 BF F5    e_stb r29,-0x400b(r23)
+0x00020B2E: 5F 97 BF F6    e_sth r28,-0x400a(r23)
+0x00020B32: 50 01 00 44    e_lwz r0,0x44(r1)
+0x00020B36: 1A E1 08 0C    e_lmw r23,0xc(r1)
+0x00020B3A: 00 90          se_mtlr r0
+0x00020B3C: 1C 21 00 40    e_add16i r1,r1,0x40
+0x00020B40: 00 04          se_blr
+
+=== CAVE DECOMPILED C ===
+
+void mercedes_hold_hook(void)
+
+{
+  bool bVar1;
+  bool bVar2;
+  short sVar3;
+  int iVar4;
+  int iVar5;
+  uint uVar6;
+  
+  FUN_000f9b78();
+  sVar3 = FUN_00088f94(uRam40001c20);
+  uVar6 = (uint)uRam4000bff6;
+  bVar1 = false;
+  if (((bRam40002aa5 & 0x40) != 0) && ((bRam40002aa7 & 0x20) != 0)) {
+    bVar1 = true;
+  }
+  if (!bVar1) {
+    bRam4000bff5 = bRam4000bff5 & 0xfd;
+  }
+  bVar2 = true;
+  if (((((bRam40002796 & 0x41) == 1) && ((bRam400022f6 & 0x40) == 0)) && ((bRam40002303 & 8) == 0))
+     && ((bRam400019db >> 5 != 1 && (((bRam40006014 & 1) == 0 || ((bRam400019f0 & 0x20) != 0)))))) {
+    bVar2 = false;
+  }
+  if (cRam4000bff4 == '\0') {
+    if (((bVar2) || (!bVar1)) ||
+       (((bRam4000bff5 & 2) != 0 || ((99 < sRam40005f54 || (sVar3 < 3000)))))) goto LAB_00020b26;
+    cRam4000bff4 = '\x01';
+    bRam4000bff5 = 0;
+    uVar6 = 0x1194;
+  }
+  if (!bVar1) {
+    bRam4000bff5 = bRam4000bff5 | 1;
+  }
+  if (bVar2) {
+    cRam4000bff4 = '\0';
+    bRam4000bff5 = 0;
+    uVar6 = 0;
+    bRam40002796 = bRam40002796 & 0xfb | 0x10;
+    goto LAB_00020b26;
+  }
+  if (((uVar6 == 0) || (uVar6 = uVar6 - 1, uVar6 == 0)) || ((bRam4000289c & 0x40) != 0)) {
+LAB_00020af2:
+    bRam4000bff5 = 0;
+  }
+  else {
+    if ((((bRam4000bff5 & 1) == 0) || (!bVar1)) || (sVar3 < 3000)) {
+      if (cRam400026eb != '\x02') {
+        iVar4 = iRam400026c0;
+        if (iRam400026c0 < 0) {
+          iVar4 = -iRam400026c0;
+        }
+        iVar5 = iRam400026c4;
+        if (iRam400026c4 < 0) {
+          iVar5 = -iRam400026c4;
+        }
+        if (iVar5 + 600 <= iVar4) goto LAB_00020af2;
+      }
+      uRam40002798 = 0x7d;
+      uRam4000279c = 500;
+      uRam4000279e = 1000;
+      uRam40006016 = 1000;
+      bRam40002796 = bRam40002796 & 0x67 | 4;
+      goto LAB_00020b26;
+    }
+    bRam4000bff5 = 2;
+  }
+  cRam4000bff4 = '\0';
+  uVar6 = 0;
+  bRam40002796 = bRam40002796 & 0xfb | 8;
+LAB_00020b26:
+  uRam4000bff6 = (short)uVar6;
+  return;
+}
+
+

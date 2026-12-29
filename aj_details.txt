@@ -1,0 +1,119 @@
+============================================================
+// Function FUN_00088f94 @ 0x00088F94
+
+undefined2 FUN_00088f94(int param_1)
+
+{
+  undefined2 uVar1;
+  int iVar2;
+  
+  if (param_1 < 0x14c09) {
+    if (param_1 < -85000) {
+      param_1 = -85000;
+    }
+    else if (-1 < param_1 * 10000) goto LAB_00088fc0;
+    iVar2 = -1;
+  }
+  else {
+    param_1 = 85000;
+LAB_00088fc0:
+    iVar2 = 1;
+  }
+  uVar1 = func_0x00105e48((param_1 * 10000 + ((int)(uint)uRam40005504 >> 1) * iVar2) /
+                          (int)(uint)uRam40005504);
+  return uVar1;
+}
+
+
+============================================================
+// Function FUN_000890ec @ 0x000890EC
+
+undefined2 FUN_000890ec(longlong param_1)
+
+{
+  undefined2 uVar1;
+  int iVar2;
+  
+  iVar2 = 1;
+  if ((longlong)(param_1 * (ulonglong)uRam40005504) < 0) {
+    iVar2 = -1;
+  }
+  uVar1 = func_0x00105e48((iVar2 * 5000 + (int)(param_1 * (ulonglong)uRam40005504)) / 10000);
+  return uVar1;
+}
+
+
+============================================================
+// Function FUN_000f6fb8 @ 0x000F6FB8
+
+undefined1 FUN_000f6fb8(void)
+
+{
+  return uRam40002765;
+}
+
+
+============================================================
+// Disassembly of FUN_000fa962 (0x000FA962 .. 0x000FA9B0)
+0x000FA962: 18 21 06 F0    e_stwu r1,-0x10(r1)
+0x000FA966: D5 01          se_stw r0,0x14(r1)
+0x000FA968: 79 FF ED 4D    e_bl 0x000f96b4
+0x000FA96C: 79 FF F2 0D    e_bl 0x000f9b78
+0x000FA970: C5 01          se_lwz r0,0x14(r1)
+0x000FA972: 00 90          se_mtlr r0
+0x000FA974: 20 F1          se_addi r1,0x10
+0x000FA976: 79 FF FB 22    e_b 0x000fa498
+0x000FA980: 48 05          se_li r5,0x0
+0x000FA982: 2A 23          se_cmpi r3,0x2
+0x000FA984: E2 23          se_bne cr0,0x000fa9ca
+0x000FA986: 2A 14          se_cmpi r4,0x1
+0x000FA988: E6 08          se_beq cr0,0x000fa998
+0x000FA98A: 2A 34          se_cmpi r4,0x3
+0x000FA98C: E6 08          se_beq cr0,0x000fa99c
+0x000FA98E: 2A 44          se_cmpi r4,0x4
+0x000FA990: E6 0D          se_beq cr0,0x000fa9aa
+0x000FA992: 2A 74          se_cmpi r4,0x7
+0x000FA994: E6 12          se_beq cr0,0x000fa9b8
+0x000FA996: E8 1A          se_b 0x000fa9ca
+0x000FA998: 48 75          se_li r5,0x7
+0x000FA99A: E8 10          se_b 0x000fa9ba
+0x000FA99C: 70 E8 E0 00    e_lis r7,0x4000
+0x000FA9A0: 30 A7 27 AA    e_lbz r5,0x27aa(r7)
+0x000FA9A4: 74 A5 DF BF    e_rlwinm r5,r5,0x1b,0x1e,0x1f
+0x000FA9A8: E8 40          se_b 0x000faa28
+0x000FA9AA: 70 E8 E0 00    e_lis r7,0x4000
+0x000FA9AE: 30 A7 27 AA    e_lbz r5,0x27aa(r7)
+0x000FA9B2: 74 A5 E7 FF    e_rlwinm r5,r5,0x1c,0x1f,0x1f
+0x000FA9B6: E8 39          se_b 0x000faa28
+============================================================
+// Disassembly of FUN_000f9b78 epilogue (0x000FA450 .. 0x000FA498)
+0x000FA450: 7E B5 07 74    extsb r21,r21
+0x000FA454: 7C F6 B3 78    or r22,r7,r22
+0x000FA458: 18 15 A8 08    e_cmpi cr0,r21,0x8
+0x000FA45C: E6 0D          se_beq cr0,0x000fa476
+0x000FA45E: 18 15 A8 10    e_cmpi cr0,r21,0x10
+0x000FA462: E6 0A          se_beq cr0,0x000fa476
+0x000FA464: 70 E8 E0 00    e_lis r7,0x4000
+0x000FA468: 30 E7 1E 13    e_lbz r7,0x1e13(r7)
+0x000FA46C: 67 87          se_btsti r7,0x18
+0x000FA46E: E6 04          se_beq cr0,0x000fa476
+0x000FA470: 72 A0 00 00    e_li r21,0x0
+0x000FA474: E8 03          se_b 0x000fa47a
+0x000FA476: 72 A0 00 01    e_li r21,0x1
+0x000FA47A: 76 C7 06 B1    e_rlwinm r7,r22,0x0,0x1a,0x18
+0x000FA47E: 76 A6 36 73    e_rlwinm r6,r21,0x6,0x19,0x19
+0x000FA482: 44 67          se_or r7,r6
+0x000FA484: 90 7E          se_stb r7,0x0(r30)
+0x000FA486: 50 01 00 44    e_lwz r0,0x44(r1)
+0x000FA48A: 1A 61 08 0C    e_lmw r19,0xc(r1)
+0x000FA48E: 00 90          se_mtlr r0
+0x000FA490: 18 21 80 40    e_addi r1,r1,0x40
+0x000FA494: 00 04          se_blr
+============================================================
+// Calibration @ 0x000376C0 .. 0x00037720
+0x000376C0: 02 58 00 01 00 00 00 00 00 02 00 02 00 96 00 96 
+0x000376D0: 00 7D 00 7D 01 F4 03 E8 00 00 00 01 00 01 00 00 
+0x000376E0: 00 00 00 01 00 FA 00 00 13 88 00 05 03 E8 07 D0 
+0x000376F0: 0B B8 0F A0 03 E8 03 E8 03 E8 03 E8 03 E8 00 00 
+0x00037700: 00 00 00 00 00 00 00 00 00 0A 00 5C FF FA 00 00 
+0x00037710: 07 D0 00 03 00 64 0F A0 00 02 FF FF 00 51 00 00 

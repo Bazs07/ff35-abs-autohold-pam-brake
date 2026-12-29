@@ -1,0 +1,117 @@
+=== HOOK SITE 0x000F1384 ===
+0x000F1384: e_bl 0x00020b50
+
+=== PAM 0x3AB CAVE DISASSEMBLY (0x00020B50) ===
+0x00020B50: 18 21 06 C0    e_stwu r1,-0x40(r1)
+0x00020B54: 00 80          se_mflr r0
+0x00020B56: 54 01 00 44    e_stw r0,0x44(r1)
+0x00020B5A: 1A E1 09 0C    e_stmw r23,0xc(r1)
+0x00020B5E: 73 E8 E0 00    e_lis r31,0x4000
+0x00020B62: 72 E8 E0 01    e_lis r23,0x4001
+0x00020B66: 33 17 BE 99    e_lbz r24,-0x4167(r23)
+0x00020B6A: 70 18 98 A5    e_cmp16i. r24,0xa5
+0x00020B6E: 7A 02 00 E0    e_bne cr0,0x00020c4e
+0x00020B72: 33 37 BE 9A    e_lbz r25,-0x4166(r23)
+0x00020B76: 33 57 BE 9B    e_lbz r26,-0x4165(r23)
+0x00020B7A: 7C 78 CA 14    add r3,r24,r25
+0x00020B7E: 7C 63 D2 14    add r3,r3,r26
+0x00020B82: 30 97 BE 9C    e_lbz r4,-0x4164(r23)
+0x00020B86: 7C 63 22 14    add r3,r3,r4
+0x00020B8A: 30 97 BE 9D    e_lbz r4,-0x4163(r23)
+0x00020B8E: 7C 63 22 14    add r3,r3,r4
+0x00020B92: 30 97 BE 9E    e_lbz r4,-0x4162(r23)
+0x00020B96: 7C 63 22 14    add r3,r3,r4
+0x00020B9A: 30 97 BE 9F    e_lbz r4,-0x4161(r23)
+0x00020B9E: 7C 63 22 14    add r3,r3,r4
+0x00020BA2: 30 97 BE A0    e_lbz r4,-0x4160(r23)
+0x00020BA6: 7C 63 22 14    add r3,r3,r4
+0x00020BAA: 70 60 C8 FF    e_and2i. r3,0xff
+0x00020BAE: 70 03 98 FF    e_cmp16i. r3,0xff
+0x00020BB2: 7A 02 00 9C    e_bne cr0,0x00020c4e
+0x00020BB6: 77 3B E7 3F    e_rlwinm r27,r25,0x1c,0x1c,0x1f
+0x00020BBA: 33 97 BF F8    e_lbz r28,-0x4008(r23)
+0x00020BBE: 33 B7 BF F9    e_lbz r29,-0x4007(r23)
+0x00020BC2: 7C 1B E0 00    cmpw r27,r28
+0x00020BC6: 7A 12 00 10    e_beq cr0,0x00020bd6
+0x00020BCA: 37 77 BF F8    e_stb r27,-0x4008(r23)
+0x00020BCE: 73 A0 00 00    e_li r29,0x0
+0x00020BD2: 78 00 00 10    e_b 0x00020be2
+0x00020BD6: 70 1D 98 14    e_cmp16i. r29,0x14
+0x00020BDA: 7A 00 00 08    e_bge cr0,0x00020be2
+0x00020BDE: 1F BD 00 01    e_add16i r29,r29,0x1
+0x00020BE2: 37 B7 BF F9    e_stb r29,-0x4007(r23)
+0x00020BE6: 70 1D 98 0A    e_cmp16i. r29,0xa
+0x00020BEA: 7A 00 00 64    e_bge cr0,0x00020c4e
+0x00020BEE: 7F 23 CB 78    or r3,r25,r25
+0x00020BF2: 70 60 C8 01    e_and2i. r3,0x1
+0x00020BF6: 7A 12 00 58    e_beq cr0,0x00020c4e
+0x00020BFA: 38 7F 5F 54    e_lha r3,0x5f54(r31)
+0x00020BFE: 70 03 98 00    e_cmp16i. r3,0x0
+0x00020C02: 7A 00 00 08    e_bge cr0,0x00020c0a
+0x00020C06: 7C 63 00 D0    neg r3,r3
+0x00020C0A: 70 03 9B E8    e_cmp16i. r3,0x3e8
+0x00020C0E: 7A 11 00 40    e_bgt cr0,0x00020c4e
+0x00020C12: 30 7F 19 DB    e_lbz r3,0x19db(r31)
+0x00020C16: 74 63 DF 7F    e_rlwinm r3,r3,0x1b,0x1d,0x1f
+0x00020C1A: 70 03 98 01    e_cmp16i. r3,0x1
+0x00020C1E: 7A 12 00 30    e_beq cr0,0x00020c4e
+0x00020C22: 70 1A 98 14    e_cmp16i. r26,0x14
+0x00020C26: 7A 10 00 28    e_blt cr0,0x00020c4e
+0x00020C2A: 70 1A 98 A0    e_cmp16i. r26,0xa0
+0x00020C2E: 7A 01 00 08    e_ble cr0,0x00020c36
+0x00020C32: 73 40 00 A0    e_li r26,0xa0
+0x00020C36: 77 44 10 3B    e_rlwinm r4,r26,0x2,0x0,0x1d
+0x00020C3A: 7C 84 D2 14    add r4,r4,r26
+0x00020C3E: 7C 84 00 D0    neg r4,r4
+0x00020C42: 7C 84 07 34    extsh r4,r4
+0x00020C46: 70 60 00 03    e_li r3,0x3
+0x00020C4A: 78 0D 43 57    e_bl 0x000f4fa0
+0x00020C4E: 78 0D 44 4B    e_bl 0x000f5098
+0x00020C52: 50 01 00 44    e_lwz r0,0x44(r1)
+0x00020C56: 1A E1 08 0C    e_lmw r23,0xc(r1)
+0x00020C5A: 00 90          se_mtlr r0
+0x00020C5C: 1C 21 00 40    e_add16i r1,r1,0x40
+0x00020C60: 00 04          se_blr
+
+=== PAM 0x3AB CAVE DECOMPILED C ===
+
+void pam_3ab_brake_hook(void)
+
+{
+  int iVar1;
+  ushort uVar2;
+  uint uVar3;
+  
+  if ((cRam4000be99 == -0x5b) &&
+     (uVar2 = (ushort)bRam4000be9b,
+     (byte)(bRam4000be9a + 0xa5 + bRam4000be9b + cRam4000be9c + cRam4000be9d + cRam4000be9e +
+            cRam4000be9f + cRam4000bea0) == -1)) {
+    uVar3 = (uint)bRam4000bff9;
+    if (bRam4000be9a >> 4 == bRam4000bff8) {
+      if (bRam4000bff9 < 0x14) {
+        uVar3 = bRam4000bff9 + 1;
+      }
+    }
+    else {
+      uVar3 = 0;
+      bRam4000bff8 = bRam4000be9a >> 4;
+    }
+    bRam4000bff9 = (byte)uVar3;
+    if ((uVar3 < 10) && ((bRam4000be9a & 1) != 0)) {
+      iVar1 = (int)sRam40005f54;
+      if (sRam40005f54 < 0) {
+        iVar1 = -(int)sRam40005f54;
+      }
+      if (((iVar1 < 0x3e9) && (bRam400019db >> 5 != 1)) && (0x13 < bRam4000be9b)) {
+        if (0xa0 < bRam4000be9b) {
+          uVar2 = 0xa0;
+        }
+        func_0x000f4fa0(3,uVar2 * -5);
+      }
+    }
+  }
+  func_0x000f5098();
+  return;
+}
+
+
