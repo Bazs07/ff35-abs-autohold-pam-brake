@@ -6,12 +6,14 @@ Generates:
   1. F1ET-14C090-BH_KugaAT_PAM3AB_LOG.vbf  (B0 = 0x5A: dry-run logging only, ABS ignores)
   2. F1ET-14C090-BH_KugaAT_PAM3AB_LIVE.vbf (B0 = 0xA5: live brake requests accepted by ABS <= 10 km/h)
 
-Automatic Transmission Gear Selector Logic (0x0D0 b2 high nibble = $32C0 >> 4, verified in PAM FW @ 0x7A95BA):
-  - 0 (P = Park)    -> NEVER brake
-  - 1 (R = Reverse) -> Check rear 4 sensors (0x229 $331F..$3322, max >= 31 -> <= 30 cm)
-  - 2 (N = Neutral) -> NEVER brake
-  - 3..6 (D / S / M)-> Check 4 real front sensor nibbles (0x2A0 $331C..$331E, min == 1 -> <= 30 cm)
-  - >= 7 (Invalid)  -> NEVER brake
+Automatic Transmission Gear Selector Logic (0x0D0 verified in PAM FW @ 0x7A95BA..0x7A9620):
+  - Validity bit: ($32BE & 0x10) != 0 (0x0D0 GearPositionValid; if 0 -> NEVER brake!)
+  - Gear nibble ($32C0 >> 4):
+    - 0 (P = Park)       -> NEVER brake
+    - 1 (R = Reverse)    -> Check rear 4 sensors (0x229 $331F..$3322, max >= 31 -> <= 30 cm)
+    - 2 (N = Neutral)    -> NEVER brake
+    - 3..11 (D / S / M)  -> Check 4 real front sensor nibbles (0x2A0 $331C..$331E, min == 1 -> <= 30 cm)
+    - >= 12 (Invalid)    -> NEVER brake
 """
 
 from __future__ import annotations
@@ -159,14 +161,18 @@ def build_kuga_at_pam_cave(mode_magic: int) -> bytes:
     a.cpd_imm(MAX_SPEED_0P01)
     a.bhi("pack_frame")
 
-    # 6. AT gear directional branch ($32FC)
+    # 6. AT gear validity ($32BE bit 4 == 1) & directional branch ($32FC)
+    a.ldab_ext(0x32BE)
+    a.andb_imm(0x10)
+    a.beq("pack_frame")       # 0x0D0 GearPositionValid == 0 -> never brake
+
     a.ldab_ext(0x32FC)
     a.cmpb_imm(1)
     a.beq("check_rear")       # R (Reverse)
     a.cmpb_imm(3)
     a.blo("pack_frame")       # P (0) or N (2) -> never brake
-    a.cmpb_imm(6)
-    a.bhi("pack_frame")       # invalid (>=7) -> never brake
+    a.cmpb_imm(11)
+    a.bhi("pack_frame")       # invalid (>=12) -> never brake
 
     # --- DRIVE (D/S/M): check front_min_zone ($32FB) == 1 (<= 30 cm) ---
     a.ldab_ext(0x32FB)

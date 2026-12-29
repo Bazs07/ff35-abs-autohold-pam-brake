@@ -7,8 +7,9 @@ Build Ford Kuga Mk2.5 ABS PAM 0x3AB Emergency Brake Firmware Pair (ONLY PAM auto
        - Recalculates MISR-32 @ 0x00013FFC + TMS570 ECC @ 0xF0402000 + VBF CRCs.
   2. GV61-14C036-FA-gate04-acclow0-accssm-PAM3AB.vbf:
        - Built directly on top of friend's GV61-14C036-FA-gate04-acclow0-accssm.vbf (all existing mods preserved!)
-       - Hook @ 0x00159F24: `bl 0x10e042` (f7 b4 f8 8d) -> `bl 0x0c50fa`
-       - Code cave @ 0x000C50FA (inside verified 244 B 0-ref dead function 0x0C50FA..0x0C51EE):
+       - Hook @ 0x00159F24: `bl 0x10e042` (f7 b4 f8 8d) -> `bl 0x10e0b2`
+       - Code cave @ 0x0010E0B2 (inside verified 302 B 0-ref dead function 0x10E0B2..0x10E1E0;
+         0 BL/B.W, 0 32-bit ptrs, 0 MOVW/MOVT, 0 local branches):
            1. Calls original `bl 0x10e042` (factory CMbB/ACS 0x1A output untouched).
            2. Reads 0x3AB frame from Volcano shadow RAM 0x0800BDC1..0x0800BDC8.
            3. Validates B0 == 0xA5 (LIVE; ignores 0x5A LOG), 8-bit complement checksum == 0xFF,
@@ -54,8 +55,8 @@ CE_MB44_NEW  = struct.pack(">I", 0x80000000 | (0x3AB << 18))  # 0x8EAC0000
 
 FA_HOOK_SITE = 0x00159F24
 FA_HOOK_OLD  = bytes.fromhex("f7b4f88d")  # bl 0x10e042
-FA_CAVE_ADDR = 0x000C50FA
-FA_CAVE_MAX  = 244                        # 0x0C50FA..0x0C51EE (0-ref dead function)
+FA_CAVE_ADDR = 0x0010E0B2
+FA_CAVE_MAX  = 302                        # 0x10E0B2..0x10E1E0 (0-ref dead function: 0 BL/ptr/MOVW+MOVT/br)
 
 FN_ORIG_ACS  = 0x0010E042
 FN_ARB_PRESS = 0x0014B0A2
@@ -186,7 +187,7 @@ class Thumb2Asm:
 
 def build_kuga_pam3ab_cave() -> bytes:
     """
-    Kuga Mk2.5 PAM 0x3AB emergency brake hook @ 0x000C50FA (ARM Thumb-2 BE).
+    Kuga Mk2.5 PAM 0x3AB emergency brake hook @ 0x0010E0B2 (ARM Thumb-2 BE).
     Registers used: r4..r7 saved on stack.
       r4 = 0x0800BDC1 (Volcano MB[44] 0x3AB shadow RAM base)
       r5 = B1 (flags + alive)
