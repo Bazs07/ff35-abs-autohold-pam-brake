@@ -1,18 +1,18 @@
-# Ford Focus Mk3.5 (saját autó) — `F1FC-14C036-AJ` + `F1FC-14C381-AE`
-# Mercedes-HOLD (manuális Auto-Hold) + PAM `0x3AB` ütközés-vészfék műszaki terv
+# Technical Blueprint — Ford Focus Mk3.5 (`F1FC-14C036-AJ` + `F1FC-14C381-AE` + `F1ET-14C090-BH`)
+## Mercedes-HOLD (Manual Auto-Hold) + PAM `0x3AB` Directional Auto-Brake
 
-**Célhardver (saját autó, `poll_021226_utf8.txt`):**
-- **ABS (`0x760`):** `F1FC-14C036-AJ` (EXE `@0x00020000`, 1 119 008 B) + `F1FC-14C381-AE` (SIGCFG `@0x00014000`, 32 768 B) · HW `F1FC-14F067-AA` / `F1FC-2C405-AF` · MPC56xx PowerPC VLE.
-- **PAM (`0x736`):** `F1ET-14C090-BH` (EXE `@0x00780000`, S12XE) + `GJ5T-14C647-SB` (Cal `@0x007FB400`, 1 740 B).
-- **CVM (`0x269`):** Gyárilag jelen van az autón → **`0x269` érintetlen marad!**
+**Target Hardware:**
+- **ABS (`0x760`):** `F1FC-14C036-AJ` (EXE `@0x00020000`, 1,119,008 B) + `F1FC-14C381-AE` (SIGCFG `@0x00014000`, 32,768 B) · HW `F1FC-14F067-AA` / `F1FC-2C405-AF` · Continental MK100 (MPC56xx PowerPC VLE).
+- **PAM (`0x736`):** `F1ET-14C090-BH` (EXE `@0x00780000`, 498,688 B, Freescale S12XE / HCS12X) + `GJ5T-14C647-SB` (Cal `@0x007FB400`, 1,740 B).
+- **CVM (`0x269`):** Factory Active City Stop LIDAR present → **`0x269` remains 100% untouched.**
 
 ---
 
-## 1. ROM-integritás — 100% VISSZAFEJTETVE ÉS 4/4 IGAZOLVA
+## 1. ROM Integrity & Checksums (4/4 Exact Match)
 
-Az `F1FC-14C036-AJ` **nem** a `0xFFFC8000` CRC_0-t használja (mint az `-AM`), hanem a **`0xFFFD0400` flash-busz snoop MISR-32** hardvert (`FUN_0006c97a` + `FUN_0006bbc0` + `FUN_0006bc80`).
+Unlike `F1FC-14C036-AM` (which uses `0xFFFC8000` CRC_0), `F1FC-14C036-AJ` uses the **`0xFFFD0400` flash-bus snoop MISR-32** hardware (`FUN_0006c97a` + `FUN_0006bbc0` + `FUN_0006bc80`).
 
-### Igazolt Python MISR-32 képlet (`poly = 0x00400007`, `init = 0x00000000`)
+### Verified MISR-32 Formula (`poly = 0x00400007`, `init = 0x00000000`)
 ```python
 def misr32(buf: bytes) -> int:
     m = 0
@@ -22,65 +22,64 @@ def misr32(buf: bytes) -> int:
     return m
 ```
 
-### Ellenőrzött szegmensek (`0x0012505C` tábla + `-AE` SIGCFG)
-| Szegmens | Tartomány | Tárolt MISR-32 | Számított MISR-32 | Státusz |
+### Verified Segments (Table @ `0x0012505C` + `-AE` SIGCFG)
+| Segment | Address Range | Stored MISR-32 | Calculated MISR-32 | Status |
 |---|---|---|---|---|
-| **SEG0** (vektor/init + code cave) | `0x00020000–0x000210F8` | `0x386E2EBD` | `0x386E2EBD` | **EXACT MATCH** |
-| **SEG1** (kalibráció) | `0x00021100–0x0003855C` | `0xE0BB53C5` | `0xE0BB53C5` | **EXACT MATCH** |
-| **SEG2** (alkalmazáskód) | `0x00038560–0x001312D8` | `0x947B62E5` | `0x947B62E5` | **EXACT MATCH** |
+| **SEG0** (init + code cave) | `0x00020000–0x000210F8` | `0x386E2EBD` | `0x386E2EBD` | **EXACT MATCH** |
+| **SEG1** (calibration) | `0x00021100–0x0003855C` | `0xE0BB53C5` | `0xE0BB53C5` | **EXACT MATCH** |
+| **SEG2** (application code) | `0x00038560–0x001312D8` | `0x947B62E5` | `0x947B62E5` | **EXACT MATCH** |
 | **SEG3** (`F1FC-14C381-AE` SIGCFG) | `0x00014000–0x0001BFFC` | `0x8836FB64` | `0x8836FB64` | **EXACT MATCH** |
 
-### VBF keret ellenőrzőösszegek
+### VBF Framing Checksums
 - **`AJ` Block 2 (`0xFFFFFF02` = `0xB0359D25`):** `struct.pack('<I', zlib.crc32(block1_data) & 0xFFFFFFFF)` (**EXACT MATCH**).
-- **VBF blokk CRC-16/CCITT** és **VBF fejléc `file_checksum` (CRC-32):** szabványos VBF 2.4.
-- **Kriptográfiai aláírás:** **NINCS** (sem `-AJ`, sem `-AE`, sem PAM `F1ET-14C090-BH`).
+- **Per-block CRC-16/CCITT-FALSE** (`poly=0x1021, init=0xFFFF`) and **VBF header `file_checksum`** (`zlib.crc32` over entire binary body): standard VBF 2.3/2.4 (**EXACT MATCH**).
+- **Cryptographic signature:** **None** on `-AJ`, `-AE`, or `F1ET-14C090-BH`.
 
 ---
 
-## 2. Szabad code cave helyek
-- **ABS (`F1FC-14C036-AJ`):** **`0x00020938–0x00021030`** (`1 784` bájt összefüggő `0xFF`, `SEG0`-n belül, `SEG0` MISR-32-vel védve).
-- **PAM (`F1ET-14C090-BH`):** **`0x007F6A99–0x007F7223`** (`PPAGE 0xFD`, `1 930` bájt `0x3F`, fix `0x4000–0x7FFF` ablakban lapozás nélkül hívható).
+## 2. Code Caves & Scratch SRAM
+
+- **ABS (`F1FC-14C036-AJ`):** `0x00020938–0x00021030` (1,784 bytes contiguous `0xFF` inside `SEG0`).
+  - `0x00020938–0x00020B41` (522 B): `mercedes_hold_hook`
+  - `0x00020B50–0x00020C61` (274 B): `pam_3ab_brake_hook`
+- **ABS Scratch SRAM** (after Volcano end `0x4000BFE5`, zero refs in stock FW/SIGCFG, zeroed at boot):
+  - `0x4000BFF4` (u8): `mh_state` (`0` = OFF, `1` = HOLD_ACTIVE)
+  - `0x4000BFF5` (u8): `mh_flags` (bit0 = `pedal_was_released`, bit1 = `suppress_until_release`)
+  - `0x4000BFF6` (u16): `mh_timer` (countdown ticks @ 20 ms; `4500` = 90 s)
+  - `0x4000BFF8` (u8): `pam_last_alive` (`0..15`)
+  - `0x4000BFF9` (u8): `pam_stale_ticks` (`>= 10` = 200 ms timeout)
+- **PAM (`F1ET-14C090-BH`):** `0x007F6A99–0x007F7223` (`PPAGE 0xFD`, fixed window `$6A99`, 1,930 B of `0x3F`).
+  - `0x007F6A99–0x007F6BED` (341 B): directional `0x3AB` TX packer.
+  - Scratch RAM: `$32F7..$32FC` (inside unused `0x6D1` debug TX buffer).
 
 ---
 
-## 3. Mercedes-HOLD (manuális Auto-Hold) specifikáció (`F1FC-14C036-AJ`)
+## 3. Verified `F1FC-14C036-AJ` Function & Variable Map
 
-### Igazolt függvények és RAM/Flash címek az `-AJ`-ben
-| Szerep | `-AJ` cím | Megjegyzés |
+| Role | `-AJ` Address | Notes |
 |---|---|---|
-| **SSM / Valve Clamping API** | `FUN_000f5b14` | `client=1..10`, `cmd=2` hold / `cmd=4` release (`0x12FC08` prioritástábla, `0x40002750` állapot) |
-| **HSA időzítők** | `FUN_000f96b4` | Fő időzítő `sRam40002798` (`0x376CC` = 125), 2./3. (`0x376D4/376D6`), abszolút korlát `sRam40006016` (`1000` = 20 s) |
-| **Főfékhenger nyomás (Mercedes-HOLD trigger)** | `uRam40001c20` → `func_0x00088f94()` | Nyomás konverzió az SSM skálára (`sRam40002694` = aktuális tartónyomás) |
-| **Fékpedál lenyomva** | `bRam40002aa5.6 && bRam40002aa7.5` | Aktív fékpedál bemenet |
-| **Kézifék (`0x0C8`)** | `bRam400019db >> 5 == 1` | Azonnali kioldás kézifék behúzáskor |
-| **Vezetőajtó (`0x360`)** | `bRam400019ee >> 3 & 1` | Kalibrációs kapcsoló: `0x000376C4` |
-| **HSA dőlésküszöbök** | `0x00038222 / 0x0003824A` | Gyárilag `30 / -30` (±3%) |
-
-### Működési logika (biztonságos, EPB nélküli manuális autóra)
-1. **Aktiválás (Mercedes-HOLD):**
-   - Feltétel: jármű állóhelyzetben + fékpedál nyomva + **főfékhenger-nyomás (`func_0x00088f94(uRam40001c20)`) > küszöb** (pl. ~25–30 bar — normál lágy megálláskor/parkoláskor/tolatáskor **nem** kapcsol be, csak ha álló helyzetben határozottabban rányomsz a fékre!) + vezetőajtó csukva + kézifék kiengedve + motor jár.
-   - Ekkor beáll egy 1 bites `HOLD_LATCH` és elindul egy **60–90 mp-es** visszaszámláló (`3000–4500` tick @ 20 ms).
-2. **Tartás:**
-   - `FUN_000f5b14(client=1, cmd=2, ...)` (vagy kiterjesztett HSA `client=3`) bezárja a szelepeket; **sík úton és üresben (Neutral) is tart**, miközben a féklámpa (`0x2D0`) világít.
-3. **Automatikus kioldás (`cmd=4`):**
-   - **Elindulás:** fokozatban kuplung felengedés + gáz / hajtó nyomaték épülésekor sima, rántásmentes kioldás (gyári HSA nyomaték-kioldás).
-   - **Kézifék behúzás (`0x0C8`)** → azonnali kioldás.
-   - **Vezetőajtó nyitás (`0x360`)** vagy **időkorlát (60–90 s) lejárta** → kioldás.
-   - **Második határozott fékpedál-rányomás** (opcionális) → manuális kikapcsolás.
+| **HSA Main Cycle** | `FUN_000fa962` | Calls `FUN_000f96b4`, `FUN_000f9b78` (hooked @ `0x000FA96C`), tail-calls `FUN_000fa498` |
+| **HSA State Flags** | `bRam40002796` | bit0=enabled, bit2=enter_hold, bit3=comfort_release, bit4=fast_release, bit6=inhibit, bit7=abort |
+| **SSM Valve Clamping API** | `FUN_000f5b14` | `client=1..10`, `cmd=2` hold / `cmd=4` release (`0x12FC08` priority table) |
+| **Master Cylinder Pressure** | `uRam40001c20` → `FUN_00088f94()` | Signed `s16`, `0.01 bar/LSB` (`3000` = 30.0 bar) |
+| **Vehicle Speed** | `sRam40005f54` | Signed `s16`, `0.01 km/h/LSB` (`1000` = 10.0 km/h) |
+| **Brake Pedal Pressed** | `bRam40002aa5.6 && bRam40002aa7.5` | Active driver brake switch |
+| **Handbrake (`0x0C8`)** | `bRam400019db >> 5 == 1` | Immediate fast release |
+| **Driver Door (`0x360`)** | `(bRam40006014 & 1) && !(bRam400019f0 & 0x20)` | Factory HSA door-open monitor |
+| **Gear & Drive/Slope Torque** | `cRam400026eb` (`2`=Neutral), `iRam400026c0`, `iRam400026c4` | Smooth launch release in gear |
+| **ADAS Decel Queue Enqueue** | `FUN_000f4fa0(client, decel_0p01)` | 3-entry queue @ `0x40004550` (`client=3` = ACS/emergency priority) |
+| **ADAS Arbitration Consumer** | `FUN_000f5098` | Called from `FUN_000f1316` @ `0x000F1384` (hooked → `0x00020B50`) |
 
 ---
 
-## 4. PAM → ABS `0x3AB` ütközés-vészfék specifikáció (`F1ET-14C090-BH` + `F1FC-14C381-AE` + `F1FC-14C036-AJ`)
+## 4. `0x3AB` CAN Protocol (DLC = 8, Big-Endian)
 
-| Réteg | Konkrét módosítás |
-|---|---|
-| **PAM (`F1ET-14C090-BH`)** | `TX[16]` (`0x7F6447 + 32`, jelenleg `0x6D0`) átírása **`0x3AB`**-ra (`0x7560`, puffer `0x32FF`). Code cave `@0x7F6A99` (`PPAGE 0xFD`): távolság + sebesség alapján 8 bájtos `0x3AB` fékkérés + számláló + 1 bájtos checksum. |
-| **ABS SIGCFG (`F1FC-14C381-AE`)** | **`MB[44]` `@0x000166BC`** (`0x683` RX → **`0x3AB`** `0x0EAC0000`). Volcano frame-leíró `@0x00017494` automatikusan a **`0x4000BE99–0x4000BEA0`** shadow RAM-ba másolja (státusz flag: `0x4000BC72`). `SEG3` MISR-32 `@0x0001BFFC` újraszámolva! |
-| **ABS EXE (`F1FC-14C036-AJ`)** | Code cave `@0x00020938`: beolvassa `0x4000BE99`, ellenőrzi a checksum-ot és élő számlálót, **kemény `< 10 km/h` abszolút sebességkapu** (előre és tolatva is működik, 10 km/h felett fizikailag tiltva!), majd beadja a lassuláskérést a központi ADAS arbitrációba. Gyári **CVM (`0x269`)** és **CCM (`0x1A8`)** érintetlen! |
-
----
-
-## 5. Ajánlott tesztelési és bevezetési sorrend
-1. **1. fázis (nulla kockázatú CRC-próba):** készítünk egy Python patcher + verifikáló szkriptet (`AJ` + `AE` 4/4 MISR-32 + `0xFFFFFF02` + VBF CRC16/CRC32), amivel 100%-osan ellenőrizhető minden generált VBF.
-2. **2. fázis (Mercedes-HOLD csak ABS-ben):** először a Mercedes-HOLD-ot írjuk meg és teszteljük az `-AJ`-ben (tiszta, önálló, csak az ABS-t érinti, azonnal próbálható üres parkolóban).
-3. **3. fázis (PAM `0x3AB` → ABS vészfék):** először a PAM `0x3AB` keretét csak **megfigyelő (log) módban** (ABS-ben még nem aktív fék) teszteljük pár napig, hogy 0 fals riasztás legyen padkára/fűre, és csak utána kapcsoljuk élesre az ABS oldali `0x3AB` fékvégrehajtást!
+| Byte | Field | Description |
+|---|---|---|
+| **B0** | `ModeMagic` | `0x5A` = LOG / dry-run only (ABS ignores) · `0xA5` = LIVE (ABS executes) |
+| **B1** | `Flags / Alive` | `bits 7:4` = 4-bit rolling counter (`0..15`), `bit 1` = `DirReverse`, `bit 0` = `BrakeReqActive` |
+| **B2** | `DecelRaw` | `0.05 m/s²/LSB` (`20..160` → `-1.00 .. -8.00 m/s²`; PAM requests `120` = `-6.00 m/s²`) |
+| **B3** | `RearMax5Bit` | Max of 4 rear 5-bit distances from `0x229` (`31` = `<= 30 cm`, `0` = none) |
+| **B4** | `FrontMinZone` | Min non-zero of 4 front sensor nibbles from `0x2A0` (`1` = `<= 30 cm`, `15` = none) |
+| **B5–B6** | `Speed_0p01` | Vehicle speed from `0x1E0 b4..b5` (`0.01 km/h`) |
+| **B7** | `Checksum` | `(~(B0 + B1 + B2 + B3 + B4 + B5 + B6)) & 0xFF` (ABS checks `(sum(B0..B7) & 0xFF) == 0xFF`) |
