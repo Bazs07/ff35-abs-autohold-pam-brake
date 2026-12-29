@@ -3,21 +3,23 @@
 Build Ford Kuga Mk2.5 ABS PAM 0x3AB Emergency Brake Firmware Pair (ONLY PAM auto-brake, NO Mercedes-HOLD):
   1. GV61-14C381-CE_PAM3AB.vbf:
        - Reassigns unused RX MB[44] @ 0x00011C98 from 0x683 (0x9A0C0000) -> 0x3AB (0x8EAC0000)
-         (Volcano shadow RAM @ 0x0800BDC1..0x0800BDC8; factory CVM 0x269 & CCM 0x1A8 untouched!)
+         (Volcano shadow RAM @ 0x0800BD9A..0x0800BDA1 from CE descriptor 0x126B0; factory CVM 0x269 & CCM 0x1A8 untouched!)
        - Recalculates MISR-32 @ 0x00013FFC + TMS570 ECC @ 0xF0402000 + VBF CRCs.
   2. GV61-14C036-FA-gate04-acclow0-accssm-PAM3AB.vbf:
        - Built directly on top of friend's GV61-14C036-FA-gate04-acclow0-accssm.vbf (all existing mods preserved!)
-       - Hook @ 0x00159F24: `bl 0x10e042` (f7 b4 f8 8d) -> `bl 0x10e0b2`
-       - Code cave @ 0x0010E0B2 (inside verified 302 B 0-ref dead function 0x10E0B2..0x10E1E0;
-         0 BL/B.W, 0 32-bit ptrs, 0 MOVW/MOVT, 0 local branches):
+       - Hook @ 0x00159F24: `bl 0x10e042` (f7 b4 f8 8d) -> `bl 0x100e5c`
+       - Code cave @ 0x00100E5C (inside verified 288 B 0-ref dead function 0x100E5C..0x100F7C;
+         0 BL, 0 B.W, 0 Bcc.W, 0 32-bit ptrs, 0 MOVW/MOVT, 0 local branches):
            1. Calls original `bl 0x10e042` (factory CMbB/ACS 0x1A output untouched).
-           2. Reads 0x3AB frame from Volcano shadow RAM 0x0800BDC1..0x0800BDC8.
+           2. Reads 0x3AB frame from Volcano shadow RAM 0x0800BD9A..0x0800BDA1 (CE descriptor 0x126B0).
            3. Validates B0 == 0xA5 (LIVE; ignores 0x5A LOG), 8-bit complement checksum == 0xFF,
-              4-bit rolling alive counter (state @ 0x0800BF10..0x0800BF11, 10-tick / 200ms timeout),
+              4-bit rolling alive counter (state @ 0x0800BF16..0x0800BF17, 10-tick timeout),
               BrakeReqActive (B1 & 1), hard speed gate |*(s16*)0x08007642| <= 1000 (10.0 km/h),
-              handbrake released ((*(u8*)0x0800BDCE & 0x40) == 0), decel_raw in 20..160 (clipped to 160).
-           4. Computes target_press = decel_raw * 50 (0.01 bar/LSB -> 60.0 bar at raw=120, max 80.0 bar),
-              and calls native CMbB/ACS brake arbitration:
+              handbrake released ((*(u8*)0x0800BD96 & 0x40) == 0, 0x0C8 byte 3 bit 6),
+              decel_raw in 20..160 (clipped to 160).
+           4. Computes target_press_0p01bar = decel_raw * 50 (6000 = 60.0 bar at raw=120 -> ~5.3-6.6 m/s^2,
+              max 8000 = 80.0 bar at raw=160), converts to brake torque via native `bl 0x127644`
+              (real vehicle gain K=5434..6870 @ 0x08007338), and calls native CMbB/ACS arbitration:
                 - 0x14B0A2(0x1A, 2, target_press, 0xFFFFFFFF)
                 - 0x15B3F2(0, 0x1A, 0x0F)
                 - 0x15B3F2(1, 0x1A, 0x0F)
@@ -55,10 +57,11 @@ CE_MB44_NEW  = struct.pack(">I", 0x80000000 | (0x3AB << 18))  # 0x8EAC0000
 
 FA_HOOK_SITE = 0x00159F24
 FA_HOOK_OLD  = bytes.fromhex("f7b4f88d")  # bl 0x10e042
-FA_CAVE_ADDR = 0x0010E0B2
-FA_CAVE_MAX  = 302                        # 0x10E0B2..0x10E1E0 (0-ref dead function: 0 BL/ptr/MOVW+MOVT/br)
+FA_CAVE_ADDR = 0x00100E5C
+FA_CAVE_MAX  = 288                        # 0x100E5C..0x100F7C (0-ref dead function: 0 BL/B.W/Bcc.W/ptr/MOVW+MOVT/br)
 
 FN_ORIG_ACS  = 0x0010E042
+FN_DECEL2BAR = 0x00127644
 FN_ARB_PRESS = 0x0014B0A2
 FN_AXLE_MODE = 0x0015B3F2
 
@@ -187,12 +190,12 @@ class Thumb2Asm:
 
 def build_kuga_pam3ab_cave() -> bytes:
     """
-    Kuga Mk2.5 PAM 0x3AB emergency brake hook @ 0x0010E0B2 (ARM Thumb-2 BE).
+    Kuga Mk2.5 PAM 0x3AB emergency brake hook @ 0x00100E5C (ARM Thumb-2 BE).
     Registers used: r4..r7 saved on stack.
-      r4 = 0x0800BDC1 (Volcano MB[44] 0x3AB shadow RAM base)
+      r4 = 0x0800BD9A (Volcano MB[44] 0x3AB shadow RAM base from CE descriptor 0x126B0)
       r5 = B1 (flags + alive)
       r6 = B2 (decel_raw)
-      r7 = 0x0800BF10 (scratch SRAM: [0]=last_alive, [1]=stale_ticks)
+      r7 = 0x0800BF16 (scratch SRAM strictly outside Volcano 0x0800BC40..0x0800BF14 & below FA 0x0800BF34)
     """
     a = Thumb2Asm(FA_CAVE_ADDR)
 
@@ -202,8 +205,8 @@ def build_kuga_pam3ab_cave() -> bytes:
     # 1. Call original CMbB/ACS 0x1A handler untouched!
     a.bl(FN_ORIG_ACS)
 
-    # 2. Load shadow RAM base r4 = 0x0800BDC1
-    a.mov32(4, 0x0800BDC1)
+    # 2. Load shadow RAM base r4 = 0x0800BD9A (CE MB[44] descriptor 0x126B0)
+    a.mov32(4, 0x0800BD9A)
 
     # B0 = [r4, #0]; cmp r0, #0xA5; bne exit
     a.raw(_t16(0x7820))  # ldrb r0, [r4, #0]
@@ -229,8 +232,8 @@ def build_kuga_pam3ab_cave() -> bytes:
     a.raw(_t16(0x28FF))  # cmp r0, #0xFF
     a.bne("exit")
 
-    # 4. Alive counter check @ 0x0800BF10 (r7): [0]=last_alive, [1]=stale_ticks
-    a.mov32(7, 0x0800BF10)
+    # 4. Alive counter check @ 0x0800BF16 (r7): [0]=last_alive, [1]=stale_ticks
+    a.mov32(7, 0x0800BF16)
     a.raw(_t16(0x0928))  # lsrs r0, r5, #4   (r0 = alive 0..15)
     a.raw(_t16(0x7839))  # ldrb r1, [r7, #0] (last_alive)
     a.raw(_t16(0x787A))  # ldrb r2, [r7, #1] (stale_ticks)
@@ -266,9 +269,9 @@ def build_kuga_pam3ab_cave() -> bytes:
     a.raw(_t16(0x4288))          # cmp r0, r1
     a.bgt("exit")
 
-    # 7. Handbrake NOT pulled: (*(u8*)0x0800BDCE & 0x40) == 0 (0x0C8 byte 3 = [r4, #0x0D]!)
-    # Check offset: 0x0800BDCE - 0x0800BDC1 = 0x0D (13)! Saves 8 bytes of movw/movt!
-    a.raw(_t16(0x7B60))          # ldrb r0, [r4, #0x0D]
+    # 7. Handbrake NOT pulled: (*(u8*)0x0800BD96 & 0x40) == 0 (0x0C8 byte 3 bit 6 = [r4, #-4]!)
+    # Check offset: 0x0800BD96 - 0x0800BD9A = -4 -> ldrb.w r0, [r4, #-4] (F814 0C04)
+    a.raw(_t32(0xF814, 0x0C04))  # ldrb.w r0, [r4, #-4]
     a.raw(_t16(0x2140))          # movs r1, #0x40
     a.raw(_t16(0x4208))          # tst r0, r1
     a.bne("exit")
@@ -281,9 +284,14 @@ def build_kuga_pam3ab_cave() -> bytes:
     a.raw(_t16(0x26A0))          # movs r6, #160
     a.label("decel_ok")
 
-    # target_press (r2) = r6 * 50 (0.01 bar/LSB -> 120*50 = 6000 = 60.0 bar, max 80.0 bar)
-    a.raw(_t16(0x2232))          # movs r2, #50
-    a.raw(_t16(0x4372))          # muls r2, r6, r2
+    # Convert target pressure in 0.01 bar (r0 = r6 * 50) -> brake torque via native 0x127644!
+    # raw=120 -> 6000 (60.0 bar -> ~5.3-6.6 m/s^2 with real K=5434..6870); max raw=160 -> 8000 (80.0 bar)
+    a.raw(_t16(0x2032))          # movs r0, #50
+    a.raw(_t16(0x4370))          # muls r0, r6, r0
+    a.bl(FN_DECEL2BAR)           # r0 = calibrated positive brake torque for 0x14B0A2
+    a.raw(_t16(0x2800))          # cmp r0, #0
+    a.ble("exit")
+    a.raw(_t16(0x4602))          # mov r2, r0
 
     # 9. Call native CMbB/ACS 0x1A pressure arbitration + axle valve modes!
     a.raw(_t32(0xF04F, 0x33FF))  # mov.w r3, #0xFFFFFFFF

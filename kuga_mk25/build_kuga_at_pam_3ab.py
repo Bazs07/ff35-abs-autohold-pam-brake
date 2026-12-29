@@ -185,10 +185,10 @@ def build_kuga_at_pam_cave(mode_magic: int) -> bytes:
     a.stab_ext(0x3301)
     a.bra("pack_frame")
 
-    # --- REVERSE (R): check PDC active ($331F & 1) && rear_max_5bit >= 31 ---
+    # --- REVERSE (R): reject PDC-off ($331F == 0x60), then check rear_max_5bit ($32F8) >= 31 (<= 30 cm) ---
     a.label("check_rear")
     a.ldab_ext(0x331F)
-    a.andb_imm(0x01)
+    a.cmpb_imm(0x60)
     a.beq("pack_frame")
     a.ldab_ext(0x32F8)
     a.cmpb_imm(TRIG_REAR_5BIT)
